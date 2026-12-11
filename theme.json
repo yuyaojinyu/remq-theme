@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "remq",
+  "name": "蕾姆 · 甜酷日记",
+  "shortTag": "Q版贴纸",
+  "subtitle": "多档位探头百变分镜 · 魔法换挡特效 · 暴走生气氮气冲刺",
+  "description": "完全基于开源 kuromi 主题源码改造的 Q 版蕾姆动态壁纸：保留原作的档位镜头调度、跳跃轨迹、缎带扫光、爱心星屑与氮气高速射线特效，仅把库洛米分层 Live2D 拆件替换为六张 Q 版蕾姆表情贴图（角落打盹、探头甜笑、俏皮 Wink、贴屏傲娇、墨镜星星、爱心眼），并保留怒气青筋与浮空表情符号。",
+  "author": "yuyaojinyu",
+  "authorUrl": "https://github.com/yuyaojinyu",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.8",
+  "license": "GPL-3.0-only",
+  "entryFile": "RemQTheme.swift",
+  "entry": "drawRemQTheme",
+  "nitroEntry": "drawRemQNitro",
+  "preview": "preview.jpg",
+  "assets": [
+    "remq_face_a.png",
+    "remq_face_e.png",
+    "remq_face_d.png",
+    "remq_face_s.png",
+    "remq_face_x1.png",
+    "remq_face_x2.png"
+  ],
+  "mirrors": [],
+  "appearance": "light",
+  "brands": [
+    "all"
+  ],
+  "screens": [
+    "all"
+  ],
+  "tags": [
+    "minimal",
+    "navigation"
+  ],
+  "capabilities": {
+    "reactive": true,
+    "navigation": true,
+    "mapBackdrop": true,
+    "continuousDynamic": true,
+    "fullScreenMap": false,
+    "requiresNinebotBLE": false,
+    "usesGear": true,
+    "nitroOpaqueTakeover": false,
+    "customWallpaper": true
+  }
+}
