@@ -1206,12 +1206,12 @@ private func kmDrawWallpaperCompanions(
 
 private func kmFrameToken(mood: RemqResolvedMood) -> String {
     let n = mood.active.faceSprite
-    if n.hasSuffix("_x1") { return "x1" }
-    if n.hasSuffix("_x2") { return "x2" }
-    if n.hasSuffix("_a") { return "a" }
-    if n.hasSuffix("_e") { return "e" }
-    if n.hasSuffix("_s") { return "s" }
-    if n.hasSuffix("_p") { return "p" }
+    if n == "remq_face_x1" { return "x1" }
+    if n == "remq_face_x2" { return "x2" }
+    if n == "remq_face_a" { return "a" }
+    if n == "remq_face_e" { return "e" }
+    if n == "remq_face_s" { return "s" }
+    if n == "remq_face_p" { return "p" }
     return "d"
 }
 
