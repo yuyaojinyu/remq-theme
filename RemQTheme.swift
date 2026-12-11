@@ -356,7 +356,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 0: PARKING / P gear — she curls up in the quilt and naps (remq_p_*).
         return RemqMoodProfile(
             key: "P",
-            badgeTitle: "驻车小憩",
+            badgeTitle: "驻车",
             faceSprite: "remq_face_p",
             allowBlink: false,
             bgTop: rgba(214.0, 224.0, 250.0),
@@ -382,7 +382,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 1: GIANT BIG-HEAD BOTTOM-LEFT CORNER PEEK! (左下角超大头斜探出来打瞌睡吹泡泡!)
         return RemqMoodProfile(
             key: "A",
-            badgeTitle: "角落打盹",
+            badgeTitle: "助力",
             faceSprite: "remq_face_a",
             allowBlink: false,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -408,7 +408,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 2: BOTTOM-RIGHT / LOWER-STAGE SWEET PEEK-UP! (右下边缘歪头探出乖巧甜笑挥手!)
         return RemqMoodProfile(
             key: "E",
-            badgeTitle: "探头甜心",
+            badgeTitle: "经济",
             faceSprite: "remq_face_e",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -432,7 +432,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         )
     } else if label == "D" || label == "C" || label == "2" {
         // Shot 3: CLASSIC FULL-BODY WALLPAPER SHOWCASE! (跃上棉花糖云朵全身站姿俏皮 Wink!)
-        let tag = label == "C" ? "俏皮巡航" : "俏皮Wink"
+        let tag = label == "C" ? "巡航" : "驱动"
         return RemqMoodProfile(
             key: label,
             badgeTitle: tag,
@@ -461,7 +461,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 4: SASSY LOWER-LEFT CLOSE-UP LEAN! (左侧近景大特写斜身贴屏傲娇坏笑!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "贴屏坏笑",
+            badgeTitle: "运动",
             faceSprite: "remq_face_s",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -487,7 +487,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 5: FAR-LEFT SCREEN-EDGE SIDEWAYS PEEK! (左边缘横向探出半个大头星眸闪耀偷看!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "侧探星眸",
+            badgeTitle: "极速",
             faceSprite: "remq_face_x1",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -513,7 +513,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 6: HERO CLOSE-UP HEART-EYES IDOL STAGE! (C位偏右大近景爱心眼心动暴走!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "心动全开",
+            badgeTitle: "狂飙",
             faceSprite: "remq_face_x2",
             allowBlink: false,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -1225,11 +1225,11 @@ private let KM_SPRITE_HOLD = 2.5
 private func kmSpriteIdx(now: Double, fps: Double, phase: Double, frames: Int) -> Int {
     if frames <= 1 { return 0 }
     let stepDur = 1.0 / dClamp(fps, 1.0, 24.0)
-    let span = Double(frames - 1) * stepDur
+    let span = toDouble(frames - 1) * stepDur
     let period = 2.0 * span + 2.0 * KM_SPRITE_HOLD
     var t = now + phase * stepDur
     let cycles = floorInt(t / period)
-    t = t - Double(cycles) * period
+    t = t - toDouble(cycles) * period
     if t < 0.0 { t = t + period }
     if t < span { return floorInt(t / stepDur) }
     if t < span + KM_SPRITE_HOLD { return frames - 1 }
@@ -1238,10 +1238,33 @@ private func kmSpriteIdx(now: Double, fps: Double, phase: Double, frames: Int) -
     return 0
 }
 
+// Singing loop sprite count (Nitro takeover frames cut from the rider's own clip).
+private let KM_SING_FRAMES = 4
+
+// Straight endless cycle (no end-frame hold): used by the Nitro singing loop so she never
+// freezes on a still frame while Nitro is held.
+private func kmSingIdx(now: Double, fps: Double, frames: Int) -> Int {
+    if frames <= 1 { return 0 }
+    let step = 1.0 / dClamp(fps, 1.0, 24.0)
+    let cycle = toDouble(frames) * step
+    var t = now
+    let cycles = floorInt(t / cycle)
+    t = t - toDouble(cycles) * cycle
+    if t < 0.0 { t = t + cycle }
+    return floorInt(t / step)
+}
+
 private func kmSelectFaceSprite(
     mood: RemqResolvedMood,
     now: Double
 ) -> String {
+    // NITRO TAKEOVER: swap to the singing Remq loop (mic in hand, V sign flashing), cycling
+    // frame by frame the whole time Nitro is held - never a still image.
+    if mood.angryMix > 0.30 {
+        let singFps = 5.2 + 1.6 * dClamp(mood.angryMix, 0.0, 1.0)
+        let sidx = kmSingIdx(now: now, fps: singFps, frames: KM_SING_FRAMES)
+        return "remq_sing_" + kmIntString(sidx)
+    }
     // 8-frame back-and-forth loop: the breathing / sway / blink motion is baked into
     // the PNG frames (captured frame by frame from real footage), so the character
     // keeps moving smoothly even when the vehicle is parked.
@@ -2069,9 +2092,10 @@ public func drawRemQTheme(
 // and 3D perspective flying `💢` / heart / sparkle comets!
 
 private func kmInt3(_ v: Int) -> String {
-    if v == 0 { return "0" }
+    if v <= 0 { return "0" }
     if v == 1 { return "1" }
-    return "2"
+    if v == 2 { return "2" }
+    return "3"
 }
 
 public func drawRemQNitro(
@@ -2229,62 +2253,6 @@ public func drawRemQNitro(
             canvas.fillPath(path: spike, color: rayCol)
         }
 
-        // 5. Cartoon white doves rocketing out from behind the character to all four screen directions!
-        let doveCount = 20
-        for k in 0..<doveCount {
-            let seedA = hashUnit(k, 83)
-            let seedP = hashUnit(k, 107)
-            let ang = (toDouble(k) / toDouble(doveCount)) * DASH_PI * 2.0 + (seedA - 0.5) * 0.26
-            let cosA = dCos(ang)
-            let sinA = dSin(ang)
-            let rate = (0.92 + 0.62 * hashUnit(k, 127)) * spdFactor
-            let pRaw = dRem(t * rate + seedP, 1.0)
-            let pNorm = pRaw < 0.0 ? pRaw + 1.0 : pRaw
-            let pCurve = pNorm * kmSqrt(pNorm)
-
-            let dist = maxR * dLerp(0.26, 1.06, pCurve)
-            let px = cx + cosA * dist
-            let py = cy + sinA * dist * 0.86
-            let tailDist = dMax(maxR * 0.16, dist - maxR * (0.10 + 0.20 * pCurve))
-            let tx = cx + cosA * tailDist
-            let ty = cy + sinA * tailDist * 0.86
-
-            let alpha = dSin(pNorm * DASH_PI) * activeMix
-            if alpha < 0.05 {
-                continue
-            }
-
-            let perspScale = 0.50 + 0.92 * pCurve
-            let doveScale = mPx(m, 34.0) * perspScale
-
-            // Motion-blur slipstream behind each bird
-            canvas.drawLine(
-                x1: tx, y1: ty,
-                x2: px, y2: py,
-                color: withAlpha(white, alpha * 0.42),
-                width: mLine(m, (1.8 + 3.2 * pCurve)),
-                cap: .round
-            )
-
-            // Wing-flap frame, direction-locked so the doves never fly upside-down
-            let flapIdx = ((floorInt(t * 11.0 + seedP * 3.0) % 3) + 3) % 3
-            let tiltDeg = dClamp(sinA * 52.0, -52.0, 52.0)
-            let facing = cosA >= 0.0 ? 1.0 : -1.0
-            canvas.drawImage(
-                name: "remq_dove_" + kmInt3(flapIdx),
-                cx: px,
-                cy: py,
-                width: doveScale,
-                height: doveScale,
-                anchorX: 0.5,
-                anchorY: 0.5,
-                rotationDeg: tiltDeg,
-                scaleX: facing,
-                scaleY: 1.0,
-                alpha: dMin(1.0, alpha * 1.15),
-                additive: false
-            )
-        }
     }
 
     canvas.restore()
