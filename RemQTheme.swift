@@ -1148,7 +1148,7 @@ private func kmDrawWallpaperCompanions(
     let bakuY = dClamp(remqCy + bakuOffY + bakuBob, mPx(m, 68.0), H - mPx(m, 86.0))
     let bakuSize = mPx(m, 66.0) * (0.98 - 0.16 * navMix)
     // The little buddy also breathes now: same ping-pong sprite pack, its own phase offset.
-    let buddyIdx = kmSpriteIdx(now: t, fps: 6.4, phase: 1.7, frames: KM_SPRITE_FRAMES)
+    let buddyIdx = kmSpriteIdx(now: t, fps: 4.6, phase: 1.7, frames: KM_SPRITE_FRAMES)
     canvas.drawImage(
         name: "remq_e_" + kmIntString(buddyIdx),
         cx: bakuX,
@@ -1215,17 +1215,27 @@ private func kmFrameToken(mood: RemqResolvedMood) -> String {
     return "d"
 }
 
-// Frames per expression. Eight real video-captured frames played back at ~10-17 fps
-// give a smooth loop; the cycle is played PING-PONG (0,1,..,7,6,..,1) so it never
-// snaps back from the last frame to frame 0.
+// Frames per expression. Eight real video-captured frames played back slowly.
+// One cycle = forward pass (0 -> last) + pause on the last frame + backward pass
+// (back to 0) + pause on frame 0. Nothing ever snaps back to frame 0 instantly.
 private let KM_SPRITE_FRAMES = 8
+// Seconds parked on each end frame (after the forward pass, after the backward pass).
+private let KM_SPRITE_HOLD = 2.5
 
 private func kmSpriteIdx(now: Double, fps: Double, phase: Double, frames: Int) -> Int {
     if frames <= 1 { return 0 }
-    let period = 2 * frames - 2
-    let step = floorInt(now * fps + phase)
-    let ph = ((step % period) + period) % period
-    return ph < frames ? ph : (period - ph)
+    let stepDur = 1.0 / dClamp(fps, 1.0, 24.0)
+    let span = Double(frames - 1) * stepDur
+    let period = 2.0 * span + 2.0 * KM_SPRITE_HOLD
+    var t = now + phase * stepDur
+    let cycles = floorInt(t / period)
+    t = t - Double(cycles) * period
+    if t < 0.0 { t = t + period }
+    if t < span { return floorInt(t / stepDur) }
+    if t < span + KM_SPRITE_HOLD { return frames - 1 }
+    let back = t - span - KM_SPRITE_HOLD
+    if back < span { return frames - 2 - floorInt(back / stepDur) }
+    return 0
 }
 
 private func kmSelectFaceSprite(
@@ -1236,8 +1246,9 @@ private func kmSelectFaceSprite(
     // the PNG frames (captured frame by frame from real footage), so the character
     // keeps moving smoothly even when the vehicle is parked.
     let token = kmFrameToken(mood: mood)
-    let baseFps = 6.6 + 2.1 * dClamp(mood.active.wagSpeed, 0.5, 2.8)
-    let fps = mood.angryMix > 0.35 ? (baseFps * 1.15) : baseFps
+    // Slower than before: ~4.5-6.8 fps, so each pass really reads as motion.
+    let baseFps = 4.0 + 1.0 * dClamp(mood.active.wagSpeed, 0.5, 2.8)
+    let fps = mood.angryMix > 0.35 ? (baseFps * 1.10) : baseFps
     let idx = kmSpriteIdx(now: now, fps: fps, phase: 0.0, frames: KM_SPRITE_FRAMES)
     return "remq_" + token + "_" + kmIntString(idx)
 }
