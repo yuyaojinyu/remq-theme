@@ -12,11 +12,10 @@ import Foundation
 
 // @ninebot-theme
 // id: remq
-// name: 蕾姆 · 甜酷日记
-// shortTag: Q版贴纸
-// subtitle: 多档位探头百变分镜 · 魔法换挡特效 · 暴走生气氮气冲刺
-// description: 完全基于开源 kuromi 主题代码改造的 Q 版蕾姆动态壁纸：保留原作全部镜头调度与特效，仅把库洛米分层 Live2D 拆件替换为六张 Q 版蕾姆表情贴图（角落里打盹、探头甜笑、C 位俏皮 Wink、贴屏傲娇、墨镜星星、爱心眼），切档跳跃轨迹、缎带扫光、爱心星屑与氮气高速射线全部原样保留。
-// author: remq-fan-edit
+// name: 蕾姆
+// shortTag: Q版动图
+// subtitle: 多档位探头动态分镜 · 换挡特效 · 白鸽氮气冲刺
+// description: Q 版蕾姆动态壁纸：六档位各配一套八帧小动画，8-13fps 慢速来回播放（首尾不回跳），开心鼓掌、探头甜笑、害羞冒爱心、期待闪光、摘镜含泪、比耶、裹被睡觉；蓝白奶油配色，伴游小蕾姆同步呼吸摆动；换挡跳跃轨迹与缎带扫光、爱心星屑；氮气为二十只卡通白鸽从人物身后向屏幕四散飞出（三帧扇翅）。
 // authorUrl: https://github.com/zyfzsi
 // version: 1.0.0
 // appearance: light
@@ -35,7 +34,7 @@ import Foundation
 
 // MARK: - Gear Mood, Camera Framing & Continuous dt-Integrated Animation Bus
 
-private struct KuromiMoodProfile {
+private struct RemqMoodProfile {
     let key: String
     let badgeTitle: String
     let faceSprite: String
@@ -62,8 +61,8 @@ private struct KuromiMoodProfile {
     let wagAmpDeg: Double
 }
 
-private struct KuromiResolvedMood {
-    let active: KuromiMoodProfile
+private struct RemqResolvedMood {
+    let active: RemqMoodProfile
     let isShifting: Bool
     let shiftRaw: Double
     let shiftPulse: Double
@@ -81,7 +80,7 @@ private struct KuromiResolvedMood {
 
 // Strictly dt-integrated continuous animation & camera-choreography bus
 // (NEVER multiply epoch clock `now` by variable frequency!)
-private final class KuromiAnimBus {
+private final class RemqAnimBus {
     var lastStamp: Double = -1.0
     var animTime: Double = 0.0
     var heartTravel: Double = 148.0
@@ -113,7 +112,7 @@ private final class KuromiAnimBus {
     init() {}
 }
 
-private let gKuromiBus = KuromiAnimBus()
+private let gRemqBus = RemqAnimBus()
 
 private func kmPeriodicRad(_ t: Double, _ periodSec: Double) -> Double {
     let p = dMax(0.05, periodSec)
@@ -352,23 +351,49 @@ private func kmFillRoundedShape(
 
 // MARK: - Multi-Shot Dynamic Camera Gear Profiles ("不同档位不同景别与角落探头分镜!")
 
-private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
-    if label == "A" || label == "P" || label == "0" {
+private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
+    if label == "P" || label == "PARK" || label == "0" {
+        // Shot 0: PARKING / P gear — she curls up in the quilt and naps (remq_p_*).
+        return RemqMoodProfile(
+            key: "P",
+            badgeTitle: "驻车小憩",
+            faceSprite: "remq_face_p",
+            allowBlink: false,
+            bgTop: rgba(214.0, 224.0, 250.0),
+            bgMid: rgba(240.0, 243.0, 255.0),
+            bgBot: rgba(222.0, 230.0, 252.0),
+            accent: rgba(132.0, 196.0, 255.0),
+            accentDeep: rgba(66.0, 120.0, 186.0),
+            glow: rgba(196.0, 206.0, 255.0),
+            stageXKeepout: 0.135,
+            stageXClean: 0.185,
+            stageY: 0.800,
+            stageScale: 1.40,
+            stageTiltDeg: 9.0,
+            hudOnRightSide: true,
+            isPeekPose: true,
+            earTiltDeg: -2.0,
+            headTiltDeg: 6.0,
+            armLiftDeg: -2.0,
+            wagSpeed: 0.55,
+            wagAmpDeg: 4.0
+        )
+    } else if label == "A" {
         // Shot 1: GIANT BIG-HEAD BOTTOM-LEFT CORNER PEEK! (左下角超大头斜探出来打瞌睡吹泡泡!)
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: "A",
             badgeTitle: "角落打盹",
             faceSprite: "remq_face_a",
             allowBlink: false,
-            bgTop: rgba(255.0, 206.0, 224.0),
-            bgMid: rgba(255.0, 224.0, 236.0),
-            bgBot: rgba(248.0, 214.0, 238.0),
-            accent: rgba(242.0, 122.0, 168.0),
-            accentDeep: rgba(204.0, 76.0, 128.0),
-            glow: rgba(255.0, 162.0, 198.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.135,
             stageXClean: 0.185,
-            stageY: 0.855,
+            stageY: 0.800,
             stageScale: 1.44,
             stageTiltDeg: 14.5,
             hudOnRightSide: true,
@@ -381,20 +406,20 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
         )
     } else if label == "E" || label == "1" {
         // Shot 2: BOTTOM-RIGHT / LOWER-STAGE SWEET PEEK-UP! (右下边缘歪头探出乖巧甜笑挥手!)
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: "E",
             badgeTitle: "探头甜心",
             faceSprite: "remq_face_e",
             allowBlink: true,
-            bgTop: rgba(255.0, 194.0, 218.0),
-            bgMid: rgba(255.0, 218.0, 233.0),
-            bgBot: rgba(255.0, 236.0, 245.0),
-            accent: rgba(255.0, 108.0, 162.0),
-            accentDeep: rgba(214.0, 68.0, 124.0),
-            glow: rgba(255.0, 150.0, 192.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.565,
             stageXClean: 0.655,
-            stageY: 0.785,
+            stageY: 0.735,
             stageScale: 1.34,
             stageTiltDeg: -11.0,
             hudOnRightSide: false,
@@ -408,17 +433,17 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
     } else if label == "D" || label == "C" || label == "2" {
         // Shot 3: CLASSIC FULL-BODY WALLPAPER SHOWCASE! (跃上棉花糖云朵全身站姿俏皮 Wink!)
         let tag = label == "C" ? "俏皮巡航" : "俏皮Wink"
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: label,
             badgeTitle: tag,
             faceSprite: "remq_face_d",
             allowBlink: false,
-            bgTop: rgba(255.0, 184.0, 214.0),
-            bgMid: rgba(250.0, 208.0, 238.0),
-            bgBot: rgba(241.0, 216.0, 255.0),
-            accent: rgba(248.0, 96.0, 164.0),
-            accentDeep: rgba(196.0, 64.0, 138.0),
-            glow: rgba(236.0, 146.0, 255.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.520,
             stageXClean: 0.615,
             stageY: 0.482,
@@ -434,17 +459,17 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
         )
     } else if label == "S" || label == "F" || label == "3" {
         // Shot 4: SASSY LOWER-LEFT CLOSE-UP LEAN! (左侧近景大特写斜身贴屏傲娇坏笑!)
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: label,
             badgeTitle: "贴屏坏笑",
             faceSprite: "remq_face_s",
             allowBlink: true,
-            bgTop: rgba(252.0, 172.0, 208.0),
-            bgMid: rgba(244.0, 194.0, 234.0),
-            bgBot: rgba(232.0, 196.0, 252.0),
-            accent: rgba(242.0, 74.0, 148.0),
-            accentDeep: rgba(186.0, 48.0, 118.0),
-            glow: rgba(255.0, 118.0, 182.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.150,
             stageXClean: 0.210,
             stageY: 0.735,
@@ -460,17 +485,17 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
         )
     } else if label == "X1" || label == "x1" || label == "4" {
         // Shot 5: FAR-LEFT SCREEN-EDGE SIDEWAYS PEEK! (左边缘横向探出半个大头星眸闪耀偷看!)
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: label,
             badgeTitle: "侧探星眸",
             faceSprite: "remq_face_x1",
             allowBlink: true,
-            bgTop: rgba(248.0, 168.0, 214.0),
-            bgMid: rgba(238.0, 188.0, 244.0),
-            bgBot: rgba(224.0, 196.0, 255.0),
-            accent: rgba(232.0, 78.0, 172.0),
-            accentDeep: rgba(172.0, 52.0, 138.0),
-            glow: rgba(255.0, 206.0, 112.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.095,
             stageXClean: 0.125,
             stageY: 0.565,
@@ -486,17 +511,17 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
         )
     } else if label == "X2" || label == "x2" {
         // Shot 6: HERO CLOSE-UP HEART-EYES IDOL STAGE! (C位偏右大近景爱心眼心动暴走!)
-        return KuromiMoodProfile(
+        return RemqMoodProfile(
             key: label,
             badgeTitle: "心动全开",
             faceSprite: "remq_face_x2",
             allowBlink: false,
-            bgTop: rgba(255.0, 162.0, 204.0),
-            bgMid: rgba(255.0, 192.0, 226.0),
-            bgBot: rgba(238.0, 188.0, 250.0),
-            accent: rgba(255.0, 66.0, 138.0),
-            accentDeep: rgba(198.0, 38.0, 106.0),
-            glow: rgba(255.0, 108.0, 168.0),
+            bgTop: rgba(208.0, 232.0, 255.0),
+            bgMid: rgba(238.0, 247.0, 255.0),
+            bgBot: rgba(214.0, 238.0, 255.0),
+            accent: rgba(124.0, 194.0, 250.0),
+            accentDeep: rgba(70.0, 132.0, 196.0),
+            glow: rgba(178.0, 216.0, 255.0),
             stageXKeepout: 0.545,
             stageXClean: 0.635,
             stageY: 0.585,
@@ -514,7 +539,7 @@ private func kmMoodForGearLabel(_ label: String) -> KuromiMoodProfile {
     return kmMoodForGearLabel("D")
 }
 
-private func kmResolveMood(ctx: DashThemeContext) -> KuromiResolvedMood {
+private func kmResolveMood(ctx: DashThemeContext) -> RemqResolvedMood {
     let gearOn = ctx.fx.gearMix > 0.15
     let speed = dMax(0.0, ctx.s.speedKmh)
     var currProfile = kmMoodForGearLabel("D")
@@ -534,8 +559,8 @@ private func kmResolveMood(ctx: DashThemeContext) -> KuromiResolvedMood {
         shiftRaw = activeShift ? dClamp(elapsed / 0.80, 0.0, 1.0) : 1.0
         shiftPulse = activeShift ? dClamp(ctx.fx.gearShiftPulse, 0.0, 1.0) : 0.0
     } else {
-        if speed < 1.5 {
-            currProfile = kmMoodForGearLabel("A")
+        if speed < 1.0 {
+            currProfile = kmMoodForGearLabel("P")
         } else if speed < 20.0 {
             currProfile = kmMoodForGearLabel("E")
         } else if speed < 42.0 {
@@ -549,9 +574,9 @@ private func kmResolveMood(ctx: DashThemeContext) -> KuromiResolvedMood {
     }
 
     // Also include our bus's unified shift timer so even non-BLE speed-tier changes enjoy full transition FX!
-    if !isShifting && gKuromiBus.fxShiftTimer < 0.82 {
+    if !isShifting && gRemqBus.fxShiftTimer < 0.82 {
         isShifting = true
-        shiftRaw = dClamp(gKuromiBus.fxShiftTimer / 0.82, 0.0, 1.0)
+        shiftRaw = dClamp(gRemqBus.fxShiftTimer / 0.82, 0.0, 1.0)
         shiftPulse = dMax(shiftPulse, 1.0 - shiftRaw)
     }
 
@@ -578,7 +603,7 @@ private func kmResolveMood(ctx: DashThemeContext) -> KuromiResolvedMood {
         glow = mixColor(glow, rgba(255.0, 86.0, 140.0), angryMix)
     }
 
-    return KuromiResolvedMood(
+    return RemqResolvedMood(
         active: currProfile,
         isShifting: isShifting,
         shiftRaw: shiftRaw,
@@ -596,7 +621,7 @@ private func kmResolveMood(ctx: DashThemeContext) -> KuromiResolvedMood {
     )
 }
 
-private func kmStepAnimBus(ctx: DashThemeContext, mood: KuromiResolvedMood) {
+private func kmStepAnimBus(ctx: DashThemeContext, mood: RemqResolvedMood) {
     let W = ctx.screen.width
     let H = ctx.screen.height
     let m = ctx.metrics
@@ -622,31 +647,31 @@ private func kmStepAnimBus(ctx: DashThemeContext, mood: KuromiResolvedMood) {
         targetStageTilt = dLerp(targetStageTilt, 0.0, angry)
     }
 
-    // Resolve target HUD center X so Speedometer smoothly swaps sides whenever Kuromi peeks from the left!
+    // Resolve target HUD center X so Speedometer smoothly swaps sides whenever Remq peeks from the left!
     let hudRightForGear = mood.active.hudOnRightSide && (angry < 0.45)
     var targetHudCx: Double
     if hasTopLeftKeepout {
         targetHudCx = hudRightForGear ? (W * 0.48) : (W * 0.77)
     } else if hasTopRightKeepout {
-        // Right keepout starts at x=642 (0.757 W); W*0.560 = 475 keeps speed ring 100% clear of left-peeking Kuromi AND 65px clear of x=642!
+        // Right keepout starts at x=642 (0.757 W); W*0.560 = 475 keeps speed ring 100% clear of left-peeking Remq AND 65px clear of x=642!
         targetHudCx = hudRightForGear ? (W * 0.560) : (W * 0.215)
     } else {
         targetHudCx = hudRightForGear ? (W * 0.665) : (W * 0.255)
     }
 
-    let rawDt = gKuromiBus.lastStamp < 0.0 ? 0.0 : (now - gKuromiBus.lastStamp)
-    gKuromiBus.lastStamp = now
+    let rawDt = gRemqBus.lastStamp < 0.0 ? 0.0 : (now - gRemqBus.lastStamp)
+    gRemqBus.lastStamp = now
 
-    if ctx.fx.didSnap || rawDt <= 0.0 || rawDt > 1.0 || gKuromiBus.stageCxSmooth < 0.0 {
-        gKuromiBus.earTiltSmooth = mood.active.earTiltDeg
-        gKuromiBus.headTiltSmooth = mood.active.headTiltDeg
-        gKuromiBus.armLiftSmooth = mood.active.armLiftDeg
-        gKuromiBus.stageCxSmooth = targetStageCx
-        gKuromiBus.stageCySmooth = targetStageCy
-        gKuromiBus.stageScaleSmooth = targetStageScale
-        gKuromiBus.stageTiltSmooth = targetStageTilt
-        gKuromiBus.hudCxSmooth = targetHudCx
-        gKuromiBus.lastMoodKey = mood.active.key
+    if ctx.fx.didSnap || rawDt <= 0.0 || rawDt > 1.0 || gRemqBus.stageCxSmooth < 0.0 {
+        gRemqBus.earTiltSmooth = mood.active.earTiltDeg
+        gRemqBus.headTiltSmooth = mood.active.headTiltDeg
+        gRemqBus.armLiftSmooth = mood.active.armLiftDeg
+        gRemqBus.stageCxSmooth = targetStageCx
+        gRemqBus.stageCySmooth = targetStageCy
+        gRemqBus.stageScaleSmooth = targetStageScale
+        gRemqBus.stageTiltSmooth = targetStageTilt
+        gRemqBus.hudCxSmooth = targetHudCx
+        gRemqBus.lastMoodKey = mood.active.key
         return
     }
 
@@ -654,43 +679,43 @@ private func kmStepAnimBus(ctx: DashThemeContext, mood: KuromiResolvedMood) {
     let sf = dClamp(ctx.fx.speedFrac, 0.0, 1.0)
 
     // Detect mood/gear transition to fire our multi-layer Kawaii Shift Curtain & Confetti FX!
-    if gKuromiBus.lastMoodKey != mood.active.key {
-        if !gKuromiBus.lastMoodKey.isEmpty {
-            gKuromiBus.fxOriginCx = gKuromiBus.stageCxSmooth
-            gKuromiBus.fxOriginCy = gKuromiBus.stageCySmooth
-            gKuromiBus.fxShiftTimer = 0.0
-            gKuromiBus.fxShiftDir = (ctx.fx.gearShiftDirection != 0) ? ctx.fx.gearShiftDirection : (targetStageCx >= gKuromiBus.stageCxSmooth ? 1 : -1)
+    if gRemqBus.lastMoodKey != mood.active.key {
+        if !gRemqBus.lastMoodKey.isEmpty {
+            gRemqBus.fxOriginCx = gRemqBus.stageCxSmooth
+            gRemqBus.fxOriginCy = gRemqBus.stageCySmooth
+            gRemqBus.fxShiftTimer = 0.0
+            gRemqBus.fxShiftDir = (ctx.fx.gearShiftDirection != 0) ? ctx.fx.gearShiftDirection : (targetStageCx >= gRemqBus.stageCxSmooth ? 1 : -1)
         }
-        gKuromiBus.lastMoodKey = mood.active.key
+        gRemqBus.lastMoodKey = mood.active.key
     }
-    if gKuromiBus.fxShiftTimer < 10.0 {
-        gKuromiBus.fxShiftTimer += dt
+    if gRemqBus.fxShiftTimer < 10.0 {
+        gRemqBus.fxShiftTimer += dt
     }
 
     // Strictly dt-integrated continuous phases (0.00px teleport under acceleration or Nitro!)
-    gKuromiBus.animTime += dt
-    gKuromiBus.heartTravel += dt * (18.0 + 34.0 * sf + 95.0 * angry)
-    gKuromiBus.ginghamDrift += dt * (6.0 + 10.0 * sf + 48.0 * angry)
-    gKuromiBus.slipstreamTravel += dt * (180.0 + 420.0 * sf + 920.0 * angry)
-    gKuromiBus.magicSpinRad = dRem(gKuromiBus.magicSpinRad + dt * (0.45 + 0.85 * sf + 2.4 * angry), DASH_PI * 2.0)
-    gKuromiBus.earPhase += dt * (2.1 + 1.6 * sf + 3.2 * angry)
+    gRemqBus.animTime += dt
+    gRemqBus.heartTravel += dt * (18.0 + 34.0 * sf + 95.0 * angry)
+    gRemqBus.ginghamDrift += dt * (6.0 + 10.0 * sf + 48.0 * angry)
+    gRemqBus.slipstreamTravel += dt * (180.0 + 420.0 * sf + 920.0 * angry)
+    gRemqBus.magicSpinRad = dRem(gRemqBus.magicSpinRad + dt * (0.45 + 0.85 * sf + 2.4 * angry), DASH_PI * 2.0)
+    gRemqBus.earPhase += dt * (2.1 + 1.6 * sf + 3.2 * angry)
     let wagFreq = dLerp(mood.active.wagSpeed, 3.2, angry)
-    gKuromiBus.tailPhase += dt * (wagFreq * 2.1)
+    gRemqBus.tailPhase += dt * (wagFreq * 2.1)
 
     // Silky exponential camera & joint damping (`tau ~ 0.16..0.20s` gives snappy anime camera glide!)
     let camTau = angry > 0.35 ? 0.12 : 0.18
-    gKuromiBus.stageCxSmooth = reactiveExpEase(gKuromiBus.stageCxSmooth, targetStageCx, dt, camTau)
-    gKuromiBus.stageCySmooth = reactiveExpEase(gKuromiBus.stageCySmooth, targetStageCy, dt, camTau)
-    gKuromiBus.stageScaleSmooth = reactiveExpEase(gKuromiBus.stageScaleSmooth, targetStageScale, dt, camTau)
-    gKuromiBus.stageTiltSmooth = reactiveExpEase(gKuromiBus.stageTiltSmooth, targetStageTilt, dt, camTau)
-    gKuromiBus.hudCxSmooth = reactiveExpEase(gKuromiBus.hudCxSmooth, targetHudCx, dt, 0.17)
+    gRemqBus.stageCxSmooth = reactiveExpEase(gRemqBus.stageCxSmooth, targetStageCx, dt, camTau)
+    gRemqBus.stageCySmooth = reactiveExpEase(gRemqBus.stageCySmooth, targetStageCy, dt, camTau)
+    gRemqBus.stageScaleSmooth = reactiveExpEase(gRemqBus.stageScaleSmooth, targetStageScale, dt, camTau)
+    gRemqBus.stageTiltSmooth = reactiveExpEase(gRemqBus.stageTiltSmooth, targetStageTilt, dt, camTau)
+    gRemqBus.hudCxSmooth = reactiveExpEase(gRemqBus.hudCxSmooth, targetHudCx, dt, 0.17)
 
-    gKuromiBus.earTiltSmooth = reactiveExpEase(gKuromiBus.earTiltSmooth, mood.active.earTiltDeg, dt, 0.18)
-    gKuromiBus.headTiltSmooth = reactiveExpEase(gKuromiBus.headTiltSmooth, mood.active.headTiltDeg, dt, 0.20)
-    gKuromiBus.armLiftSmooth = reactiveExpEase(gKuromiBus.armLiftSmooth, mood.active.armLiftDeg, dt, 0.18)
+    gRemqBus.earTiltSmooth = reactiveExpEase(gRemqBus.earTiltSmooth, mood.active.earTiltDeg, dt, 0.18)
+    gRemqBus.headTiltSmooth = reactiveExpEase(gRemqBus.headTiltSmooth, mood.active.headTiltDeg, dt, 0.20)
+    gRemqBus.armLiftSmooth = reactiveExpEase(gRemqBus.armLiftSmooth, mood.active.armLiftDeg, dt, 0.18)
 }
 
-private func kmMakeThemePalette(_ mood: KuromiResolvedMood) -> DashThemePalette {
+private func kmMakeThemePalette(_ mood: RemqResolvedMood) -> DashThemePalette {
     return DashThemePalette(
         isDark: true,
         bgPrimary: rgba(42.0, 28.0, 46.0),
@@ -701,7 +726,7 @@ private func kmMakeThemePalette(_ mood: KuromiResolvedMood) -> DashThemePalette 
         textSecondary: mood.accentDeep,
         textMuted: mood.inkSoft,
         accentPrimary: mood.accent,
-        accentSecondary: rgba(192.0, 132.0, 245.0),
+        accentSecondary: rgba(150.0, 208.0, 255.0),
         accentWarn: rgba(238.0, 136.0, 34.0),
         accentDanger: rgba(232.0, 44.0, 92.0),
         accentRegen: rgba(46.0, 188.0, 152.0)
@@ -713,17 +738,17 @@ private func kmMakeThemePalette(_ mood: KuromiResolvedMood) -> DashThemePalette 
 private func kmDrawKawaiiMagicCircle(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     cx: Double,
     cy: Double,
     scale: Double
 ) {
     let m = ctx.metrics
     let angry = mood.angryMix
-    let spin = gKuromiBus.magicSpinRad
+    let spin = gRemqBus.magicSpinRad
     let baseR = mPx(m, 122.0) * scale
 
-    // Outer rotating lace-dot magic ring behind Kuromi
+    // Outer rotating lace-dot magic ring behind Remq
     let ringCol = angry > 0.4 ? rgba(255.0, 255.0, 255.0, 0.46) : rgba(255.0, 255.0, 255.0, 0.52)
     canvas.drawArc(
         cx: cx, cy: cy, radius: baseR,
@@ -765,9 +790,9 @@ private func kmDrawKawaiiMagicCircle(
         }
     }
 
-    // Roaring Strawberry-Flame Battle Aura behind Kuromi during Angry Nitro!
+    // Roaring Strawberry-Flame Battle Aura behind Remq during Angry Nitro!
     if angry > 0.05 {
-        let t = gKuromiBus.animTime
+        let t = gRemqBus.animTime
         for f in 0..<9 {
             let frac = toDouble(f) / 8.0 - 0.5
             let fx = cx + frac * baseR * 1.35
@@ -788,13 +813,13 @@ private func kmDrawKawaiiMagicCircle(
 private func kmDrawGearShiftTransitionFX(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     destCx: Double,
     destCy: Double
 ) {
     let shiftProg: Double
-    if gKuromiBus.fxShiftTimer < 0.85 {
-        shiftProg = dClamp(gKuromiBus.fxShiftTimer / 0.85, 0.0, 1.0)
+    if gRemqBus.fxShiftTimer < 0.85 {
+        shiftProg = dClamp(gRemqBus.fxShiftTimer / 0.85, 0.0, 1.0)
     } else if mood.isShifting && mood.shiftRaw < 0.98 {
         shiftProg = mood.shiftRaw
     } else {
@@ -807,7 +832,7 @@ private func kmDrawGearShiftTransitionFX(
     let fade = (1.0 - shiftProg) * (1.0 - shiftProg)
 
     // 1. Diagonal Satin Silk Ribbon Wipe sweeping across the wallpaper!
-    let dirSign = gKuromiBus.fxShiftDir >= 0 ? 1.0 : -1.0
+    let dirSign = gRemqBus.fxShiftDir >= 0 ? 1.0 : -1.0
     let sweepX = dirSign > 0.0 ? dLerp(-H * 0.6, W + H * 0.4, smoothstep(shiftProg)) : dLerp(W + H * 0.4, -H * 0.6, smoothstep(shiftProg))
     for r in 0..<3 {
         let off = toDouble(r - 1) * mPx(m, 54.0)
@@ -822,15 +847,15 @@ private func kmDrawGearShiftTransitionFX(
         )
     }
 
-    // 2. Trail of Sparkles & Hearts along Kuromi's Hop Path (`fxOrigin -> dest`)!
+    // 2. Trail of Sparkles & Hearts along Remq's Hop Path (`fxOrigin -> dest`)!
     for s in 0..<7 {
         let u = toDouble(s) / 6.0
         if u > shiftProg + 0.15 {
             continue
         }
         let arcY = -mPx(m, 44.0) * dSin(u * DASH_PI)
-        let tx = dLerp(gKuromiBus.fxOriginCx, destCx, u)
-        let ty = dLerp(gKuromiBus.fxOriginCy, destCy, u) + arcY
+        let tx = dLerp(gRemqBus.fxOriginCx, destCx, u)
+        let ty = dLerp(gRemqBus.fxOriginCy, destCy, u) + arcY
         let trailA = dClamp(1.0 - dAbs(shiftProg - u) * 1.8, 0.0, 1.0) * fade * 1.25
         if trailA > 0.03 {
             if s % 2 == 0 {
@@ -841,7 +866,7 @@ private func kmDrawGearShiftTransitionFX(
         }
     }
 
-    // 3. Dual Expanding Magical Shockwave Rings + 14 Confetti Hearts & Stars Fountain at Kuromi's Stage!
+    // 3. Dual Expanding Magical Shockwave Rings + 14 Confetti Hearts & Stars Fountain at Remq's Stage!
     let ring1 = mPx(m, 42.0 + 195.0 * shiftProg)
     let ring2 = mPx(m, 22.0 + 135.0 * shiftProg)
     canvas.drawArc(
@@ -894,16 +919,16 @@ private func kmDrawGearShiftTransitionFX(
 private func kmDrawWallpaperBackdrop(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
-    kuromiCx: Double,
-    kuromiCy: Double,
-    kuromiScale: Double
+    mood: RemqResolvedMood,
+    remqCx: Double,
+    remqCy: Double,
+    remqScale: Double
 ) {
     let W = ctx.screen.width
     let H = ctx.screen.height
     let m = ctx.metrics
     let fullRect = DashRect(x: 0.0, y: 0.0, width: W, height: H)
-    let t = gKuromiBus.animTime
+    let t = gRemqBus.animTime
     let angry = mood.angryMix
     let sf = dClamp(ctx.fx.speedFrac, 0.0, 1.0)
 
@@ -929,7 +954,7 @@ private func kmDrawWallpaperBackdrop(
         let stripeW = mLine(m, 16.0)
         let ginghamAlpha = 0.17 - 0.06 * angry
         if ginghamAlpha > 0.02 {
-            let drift = dRem(gKuromiBus.ginghamDrift * mPx(m, 1.0), stripeStep)
+            let drift = dRem(gRemqBus.ginghamDrift * mPx(m, 1.0), stripeStep)
             var sx = -H + drift
             while sx < W + H {
                 canvas.drawLine(
@@ -973,7 +998,7 @@ private func kmDrawWallpaperBackdrop(
     let slipStrength = dClamp((sf - 0.38) * 0.65 + angry * 1.0, 0.0, 1.0)
     if slipStrength > 0.03 {
         let spanX = W + mPx(m, 260.0)
-        let slipDist = gKuromiBus.slipstreamTravel * mPx(m, 1.0)
+        let slipDist = gRemqBus.slipstreamTravel * mPx(m, 1.0)
         let lineCount = angry > 0.25 ? 18 : 10
         for i in 0..<lineCount {
             let seedX = hashUnit(i, 151)
@@ -996,14 +1021,14 @@ private func kmDrawWallpaperBackdrop(
         }
     }
 
-    // 5. Rotating Kawaii Magic Circle & Angry Flame Halo right behind Kuromi!
+    // 5. Rotating Kawaii Magic Circle & Angry Flame Halo right behind Remq!
     kmDrawKawaiiMagicCircle(
         canvas: canvas,
         ctx: ctx,
         mood: mood,
-        cx: kuromiCx,
-        cy: kuromiCy - mPx(m, 10.0) * kuromiScale,
-        scale: kuromiScale
+        cx: remqCx,
+        cy: remqCy - mPx(m, 10.0) * remqScale,
+        scale: remqScale
     )
 
     // 6. Delicate Sanrio white scallop lace ribbon along top & bottom screen edges
@@ -1024,7 +1049,7 @@ private func kmDrawWallpaperBackdrop(
 
     // 7. Drifting Wallpaper Polka-Hearts, Mini Skulls & Sparkles (strictly dt-integrated `heartTravel`)
     let spanH = H + mPx(m, 56.0)
-    let travel = gKuromiBus.heartTravel * mPx(m, 1.0)
+    let travel = gRemqBus.heartTravel * mPx(m, 1.0)
     for i in 0..<16 {
         let seedX = hashUnit(i, 19)
         let seedY = hashUnit(i, 43)
@@ -1088,42 +1113,44 @@ private func kmDrawWallpaperBackdrop(
         canvas: canvas,
         ctx: ctx,
         mood: mood,
-        destCx: kuromiCx,
-        destCy: kuromiCy
+        destCx: remqCx,
+        destCy: remqCy
     )
 }
 
-// MARK: - Floating Wallpaper Companion Stickers (Follow Kuromi Across All Peek & Stage Shots!)
+// MARK: - Floating Wallpaper Companion Stickers (Follow Remq Across All Peek & Stage Shots!)
 
 private func kmDrawWallpaperCompanions(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
-    kuromiCx: Double,
-    kuromiCy: Double,
-    kuromiScale: Double
+    mood: RemqResolvedMood,
+    remqCx: Double,
+    remqCy: Double,
+    remqScale: Double
 ) {
     let W = ctx.screen.width
     let H = ctx.screen.height
     let m = ctx.metrics
-    let t = gKuromiBus.animTime
+    let t = gRemqBus.animTime
     let navMix = ctx.fx.navMix
     let angry = mood.angryMix
-    let onLeftHalf = kuromiCx < W * 0.36
+    let onLeftHalf = remqCx < W * 0.36
 
     // 1) Mini Rem sticker buddy — keeps the original orbit behaviour (hops to the character's open inner side
-    //    when she peeks from a corner) but now reuses the chibi Rem sprite pack instead of the Kuromi sidekick.
+    //    when she peeks from a corner) but now reuses the chibi Rem sprite pack instead of the Remq sidekick.
     let bakuBob = dSin(kmPeriodicRad(t, 2.5)) * mPx(m, 6.5)
     let bakuRot = dSin(kmPeriodicRad(t, 3.3)) * 6.0 + angry * dSin(t * 9.5) * 5.0
-    let naturalSideX = onLeftHalf ? mPx(m, 118.0) : -mPx(m, 136.0)
-    let naturalSideY = (kuromiCy > H * 0.66) ? -mPx(m, 152.0) : -mPx(m, 86.0)
-    let bakuOffX = dLerp(naturalSideX, mPx(m, 54.0) * kuromiScale, navMix)
-    let bakuOffY = dLerp(naturalSideY, -mPx(m, 156.0) * kuromiScale, navMix)
-    let bakuX = dClamp(kuromiCx + bakuOffX, mPx(m, 52.0), W - mPx(m, 56.0))
-    let bakuY = dClamp(kuromiCy + bakuOffY + bakuBob, mPx(m, 68.0), H - mPx(m, 86.0))
-    let bakuSize = mPx(m, 76.0) * (0.98 - 0.16 * navMix)
+    let naturalSideX = onLeftHalf ? mPx(m, 168.0) : -mPx(m, 176.0)
+    let naturalSideY = (remqCy > H * 0.66) ? -mPx(m, 196.0) : -mPx(m, 120.0)
+    let bakuOffX = dLerp(naturalSideX, mPx(m, 54.0) * remqScale, navMix)
+    let bakuOffY = dLerp(naturalSideY, -mPx(m, 156.0) * remqScale, navMix)
+    let bakuX = dClamp(remqCx + bakuOffX, mPx(m, 52.0), W - mPx(m, 56.0))
+    let bakuY = dClamp(remqCy + bakuOffY + bakuBob, mPx(m, 68.0), H - mPx(m, 86.0))
+    let bakuSize = mPx(m, 66.0) * (0.98 - 0.16 * navMix)
+    // The little buddy also breathes now: same ping-pong sprite pack, its own phase offset.
+    let buddyIdx = kmSpriteIdx(now: t, fps: 6.4, phase: 1.7, frames: KM_SPRITE_FRAMES)
     canvas.drawImage(
-        name: "remq_face_e",
+        name: "remq_e_" + kmIntString(buddyIdx),
         cx: bakuX,
         cy: bakuY,
         width: bakuSize,
@@ -1142,10 +1169,10 @@ private func kmDrawWallpaperCompanions(
     if stickerAlpha > 0.04 {
         let wandBob = dSin(kmPeriodicRad(t + 0.9, 3.1)) * mPx(m, 5.5)
         let wandX = onLeftHalf
-            ? dMin(W - mPx(m, 74.0), kuromiCx + mPx(m, 138.0))
-            : dMin(W - mPx(m, 68.0), kuromiCx + mPx(m, 132.0) * dMin(1.1, kuromiScale))
-        let wandY = dClamp(kuromiCy - mPx(m, 34.0) + wandBob, mPx(m, 86.0), H - mPx(m, 92.0))
-        // Vector floating heart decal (replaces the Kuromi wand sticker — no third-party art needed)
+            ? dMin(W - mPx(m, 74.0), remqCx + mPx(m, 138.0))
+            : dMin(W - mPx(m, 68.0), remqCx + mPx(m, 132.0) * dMin(1.1, remqScale))
+        let wandY = dClamp(remqCy - mPx(m, 34.0) + wandBob, mPx(m, 86.0), H - mPx(m, 92.0))
+        // Vector floating heart decal (replaces the Remq wand sticker — no third-party art needed)
         kmDrawHeart(
             canvas: canvas,
             cx: wandX,
@@ -1160,7 +1187,7 @@ private func kmDrawWallpaperCompanions(
         let hasTopRightBox = ctx.screen.floatingAnchor == .topRight
         let cakeX = hasTopRightBox ? (W - mPx(m, 68.0)) : (W - mPx(m, 86.0))
         let cakeY = hasTopRightBox ? (H - mPx(m, 112.0) + cakeBob) : (mPx(m, 102.0) + cakeBob)
-        // Vector sparkle decal (replaces the Kuromi cupcake sticker)
+        // Vector sparkle decal (replaces the Remq cupcake sticker)
         kmDrawSparkle4(
             canvas: canvas,
             cx: cakeX,
@@ -1171,68 +1198,81 @@ private func kmDrawWallpaperCompanions(
         )
     }
 
-    // 3) Removed: the original `Kuromi ↗` bubble logo sticker (third-party wordmark art, not shipped).
+    // 3) Removed: the original `Remq ↗` bubble logo sticker (third-party wordmark art, not shipped).
 
 }
 
-// MARK: - Multi-Part Live2D Rigged Kuromi Character
+// MARK: - Multi-Part Live2D Rigged Remq Character
+
+private func kmFrameToken(mood: RemqResolvedMood) -> String {
+    let n = mood.active.faceSprite
+    if n.hasSuffix("_x1") { return "x1" }
+    if n.hasSuffix("_x2") { return "x2" }
+    if n.hasSuffix("_a") { return "a" }
+    if n.hasSuffix("_e") { return "e" }
+    if n.hasSuffix("_s") { return "s" }
+    if n.hasSuffix("_p") { return "p" }
+    return "d"
+}
+
+// Frames per expression. Eight real video-captured frames played back at ~10-17 fps
+// give a smooth loop; the cycle is played PING-PONG (0,1,..,7,6,..,1) so it never
+// snaps back from the last frame to frame 0.
+private let KM_SPRITE_FRAMES = 8
+
+private func kmSpriteIdx(now: Double, fps: Double, phase: Double, frames: Int) -> Int {
+    if frames <= 1 { return 0 }
+    let period = 2 * frames - 2
+    let step = floorInt(now * fps + phase)
+    let ph = ((step % period) + period) % period
+    return ph < frames ? ph : (period - ph)
+}
 
 private func kmSelectFaceSprite(
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     now: Double
 ) -> String {
-    if mood.angryMix >= 0.35 {
-        return "remq_face_x1"
-    }
-    if (mood.isShifting && mood.shiftRaw < 0.34) || gKuromiBus.fxShiftTimer < 0.28 {
-        return "remq_face_d"
-    }
-    if !mood.active.allowBlink {
-        return mood.active.faceSprite
-    }
-    let period = 4.5
-    let cycleIdx = floorInt(now / period)
-    let phase = now - toDouble(cycleIdx) * period
-    let offset = 1.15 + hashUnit(cycleIdx, 67) * 1.7
-    let t = phase - offset
-    if t >= 0.0 && t < 0.055 {
-        return mood.active.faceSprite
-    } else if t >= 0.055 && t < 0.145 {
-        return mood.active.faceSprite
-    } else if t >= 0.145 && t < 0.20 {
-        return mood.active.faceSprite
-    }
-    if hashUnit(cycleIdx, 97) > 0.80 {
-        let t2 = t - 0.33
-        if t2 >= 0.0 && t2 < 0.05 {
-            return mood.active.faceSprite
-        } else if t2 >= 0.05 && t2 < 0.12 {
-            return mood.active.faceSprite
-        } else if t2 >= 0.12 && t2 < 0.17 {
-            return mood.active.faceSprite
-        }
-    }
-    return mood.active.faceSprite
+    // 8-frame back-and-forth loop: the breathing / sway / blink motion is baked into
+    // the PNG frames (captured frame by frame from real footage), so the character
+    // keeps moving smoothly even when the vehicle is parked.
+    let token = kmFrameToken(mood: mood)
+    let baseFps = 6.6 + 2.1 * dClamp(mood.active.wagSpeed, 0.5, 2.8)
+    let fps = mood.angryMix > 0.35 ? (baseFps * 1.15) : baseFps
+    let idx = kmSpriteIdx(now: now, fps: fps, phase: 0.0, frames: KM_SPRITE_FRAMES)
+    return "remq_" + token + "_" + kmIntString(idx)
+}
+
+private func kmIntString(_ v: Int) -> String {
+    if v == 0 { return "0" }
+    if v == 1 { return "1" }
+    if v == 2 { return "2" }
+    if v == 3 { return "3" }
+    if v == 4 { return "4" }
+    if v == 5 { return "5" }
+    if v == 6 { return "6" }
+    if v == 7 { return "7" }
+    if v == 8 { return "8" }
+    return "9"
 }
 
 private func kmDrawLive2DCharacter(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     stageCx: Double,
     stageCy: Double,
     charScale: Double,
     stageTiltDeg: Double
 ) {
     let m = ctx.metrics
-    let t = gKuromiBus.animTime
+    let t = gRemqBus.animTime
     let speedFrac = ctx.fx.speedFrac
     let angry = mood.angryMix
 
-    // Playful duck-and-peek U-arc when swapping left<->right sides (so Kuromi ducks under the speedometer and pops up on the other side!),
+    // Playful duck-and-peek U-arc when swapping left<->right sides (so Remq ducks under the speedometer and pops up on the other side!),
     // or bouncy upward hop when shifting on the same side!
-    let activeShiftT = gKuromiBus.fxShiftTimer < 0.72 ? (gKuromiBus.fxShiftTimer / 0.72) : (mood.isShifting ? mood.shiftRaw : 1.0)
-    let isCrossScreenSwap = dAbs(stageCx - gKuromiBus.fxOriginCx) > ctx.screen.width * 0.16
+    let activeShiftT = gRemqBus.fxShiftTimer < 0.72 ? (gRemqBus.fxShiftTimer / 0.72) : (mood.isShifting ? mood.shiftRaw : 1.0)
+    let isCrossScreenSwap = dAbs(stageCx - gRemqBus.fxOriginCx) > ctx.screen.width * 0.16
     let shiftArcHop: Double
     if activeShiftT < 1.0 {
         let wave = dSin(activeShiftT * DASH_PI)
@@ -1261,7 +1301,7 @@ private func kmDrawLive2DCharacter(
     let angryStomp = (0.5 - 0.5 * dCos(t * 13.0)) * angry
     let angryWiggle = dSin(t * 13.0) * angry
 
-    // Glowing pastel aura behind Kuromi
+    // Glowing pastel aura behind Remq
     let haloR = mPx(m, 142.0 + 34.0 * angry) * charScale
     canvas.drawRadialGlow(
         cx: stageCx,
@@ -1312,7 +1352,7 @@ private func kmDrawLive2DCharacter(
     let bodyRot = stageTiltDeg + sway * (1.0 + 1.2 * speedFrac) * (1.0 - 0.5 * angry) + angryWiggle * 1.8 - ctx.fx.rollOffset * 2.0
 
     // 1. Q-Version Rem Sticker Character
-    // The original Kuromi rig split her into 12 layered PNG parts (tail / body / arms / ears / hood / bow / face).
+    // The original Remq rig split her into 12 layered PNG parts (tail / body / arms / ears / hood / bow / face).
     // The supplied Rem sprite pack is single-layer stickers, so the rig collapses into ONE sprite draw call
     // while keeping every kinematic value computed above: breathing squash, sway, camera tilt, shift hop,
     // nitro stomp and the aura / ground shadow layers.
@@ -1337,7 +1377,7 @@ private func kmDrawLive2DCharacter(
 
     // 2. Neck joint kept from the original rig so the floating emotes below still track her head
     let neckPt = kmChildJoint(bodyCx, bodyCy, axWaist, ayWaist, bodyRot, bodySx, bodySy, axNeck, ayNeck, rigW, rigH)
-    let calmHeadTilt = gKuromiBus.headTiltSmooth + delayed * 1.6 + sway * 1.0
+    let calmHeadTilt = gRemqBus.headTiltSmooth + delayed * 1.6 + sway * 1.0
     let headRot = bodyRot + calmHeadTilt * (1.0 - angry) + angryWiggle * 2.0
 
     // 3. Pulsing Comic Anger Vein (`💢`) beside her head during Nitro! (vector-drawn, no sprite needed)
@@ -1394,7 +1434,7 @@ private func kmDrawLive2DCharacter(
 private func kmDrawGearMoodHeader(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     cx: Double,
     topY: Double
 ) {
@@ -1405,7 +1445,7 @@ private func kmDrawGearMoodHeader(
 
     let pillW = mPx(m, angry > 0.4 ? 182.0 : 162.0)
     let pillH = mPx(m, 30.0)
-    let shiftPop = gKuromiBus.fxShiftTimer < 0.45 ? dSin((gKuromiBus.fxShiftTimer / 0.45) * DASH_PI) : mood.shiftPulse
+    let shiftPop = gRemqBus.fxShiftTimer < 0.45 ? dSin((gRemqBus.fxShiftTimer / 0.45) * DASH_PI) : mood.shiftPulse
     let popScale = 1.0 + 0.11 * shiftPop
     let scaledW = pillW * popScale
     let scaledH = pillH * popScale
@@ -1530,14 +1570,14 @@ private func kmDrawGearMoodHeader(
 private func kmDrawCandySpeedCluster(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     cx: Double,
     cy: Double,
     compact: Bool
 ) {
     let m = ctx.metrics
     let angry = mood.angryMix
-    let t = gKuromiBus.animTime
+    let t = gRemqBus.animTime
     let speedText = dashboardSpeedText(ctx.s)
     let maxScale = dMax(25.0, ctx.s.maxScaleKmh)
     let speedFrac = dClamp(ctx.s.speedKmh / maxScale, 0.0, 1.0)
@@ -1641,7 +1681,7 @@ private func kmDrawCandySpeedCluster(
 private func kmDrawSharedCandyLoadBar(
     canvas: DashCanvas,
     ctx: DashThemeContext,
-    mood: KuromiResolvedMood,
+    mood: RemqResolvedMood,
     cx: Double,
     y: Double,
     width: Double
@@ -1731,7 +1771,7 @@ private func kmDrawBottomDock(
     canvas: DashCanvas,
     ctx: DashThemeContext,
     pal: DashThemePalette,
-    mood: KuromiResolvedMood
+    mood: RemqResolvedMood
 ) {
     let W = ctx.screen.width
     let H = ctx.screen.height
@@ -1742,7 +1782,7 @@ private func kmDrawBottomDock(
     let rightPad = dMax(mPx(m, edgeMargin), ctx.screen.rightInset + mPx(m, 12.0))
     let dockY = H - dMax(mPx(m, 21.0), ctx.screen.bottomInset + mPx(m, 14.0))
 
-    // Translucent marshmallow ribbon wash so bottom dock stays crystal-clear even when Kuromi peeks from bottom corners!
+    // Translucent marshmallow ribbon wash so bottom dock stays crystal-clear even when Remq peeks from bottom corners!
     let washH = mPx(m, 46.0)
     canvas.fillLinearGradient(
         rect: DashRect(x: 0.0, y: H - washH, width: W, height: washH),
@@ -1840,7 +1880,7 @@ private func kmDrawBottomDock(
     }
 }
 
-// MARK: - Main Theme Entry (`drawKuromiTheme`)
+// MARK: - Main Theme Entry (`drawRemqTheme`)
 
 public func drawRemQTheme(
     canvas: DashCanvas,
@@ -1866,42 +1906,42 @@ public func drawRemQTheme(
     let hasTopLeftKeepout = ctx.screen.floatingAnchor == .topLeft
 
     // Smoothly blend from the current gear's dynamic camera shot <-> Navigation companion spot!
-    let navKuromiCx = hasTopLeftKeepout ? (W * 0.42) : (hasTopRightKeepout ? (W * 0.625) : (W * 0.66))
-    let navKuromiCy = hasTopRightKeepout ? (H * 0.625) : (H * 0.535)
+    let navRemqCx = hasTopLeftKeepout ? (W * 0.42) : (hasTopRightKeepout ? (W * 0.625) : (W * 0.66))
+    let navRemqCy = hasTopRightKeepout ? (H * 0.625) : (H * 0.535)
     let navScale = hasTopRightKeepout ? 0.70 : 0.82
 
-    let kuromiCx = dLerp(gKuromiBus.stageCxSmooth, navKuromiCx, navMix)
-    let kuromiCy = dLerp(gKuromiBus.stageCySmooth, navKuromiCy, navMix)
-    let kuromiScale = dLerp(gKuromiBus.stageScaleSmooth, navScale, navMix)
-    let kuromiTilt = dLerp(gKuromiBus.stageTiltSmooth, 0.0, navMix)
+    let remqCx = dLerp(gRemqBus.stageCxSmooth, navRemqCx, navMix)
+    let remqCy = dLerp(gRemqBus.stageCySmooth, navRemqCy, navMix)
+    let remqScale = dLerp(gRemqBus.stageScaleSmooth, navScale, navMix)
+    let remqTilt = dLerp(gRemqBus.stageTiltSmooth, 0.0, navMix)
 
-    // 1. Full-bleed Dreamy Kawaii Wallpaper + Magic Circle + Shift FX + Companions + Live2D Kuromi
+    // 1. Full-bleed Dreamy Kawaii Wallpaper + Magic Circle + Shift FX + Companions + Live2D Remq
     canvas.save()
     canvas.clipRect(rect: DashRect(x: 0.0, y: 0.0, width: W, height: H))
     kmDrawWallpaperBackdrop(
         canvas: canvas,
         ctx: ctx,
         mood: mood,
-        kuromiCx: kuromiCx,
-        kuromiCy: kuromiCy,
-        kuromiScale: kuromiScale
+        remqCx: remqCx,
+        remqCy: remqCy,
+        remqScale: remqScale
     )
     kmDrawWallpaperCompanions(
         canvas: canvas,
         ctx: ctx,
         mood: mood,
-        kuromiCx: kuromiCx,
-        kuromiCy: kuromiCy,
-        kuromiScale: kuromiScale
+        remqCx: remqCx,
+        remqCy: remqCy,
+        remqScale: remqScale
     )
     kmDrawLive2DCharacter(
         canvas: canvas,
         ctx: ctx,
         mood: mood,
-        stageCx: kuromiCx,
-        stageCy: kuromiCy,
-        charScale: kuromiScale,
-        stageTiltDeg: kuromiTilt
+        stageCx: remqCx,
+        stageCy: remqCy,
+        charScale: remqScale,
+        stageTiltDeg: remqTilt
     )
     canvas.restore()
 
@@ -1954,11 +1994,11 @@ public func drawRemQTheme(
         )
     }
 
-    // B) Choreographed Sticker HUD (glides smoothly left <-> center-right to counter-balance Kuromi's camera shot!)
+    // B) Choreographed Sticker HUD (glides smoothly left <-> center-right to counter-balance Remq's camera shot!)
     if navMix < 0.98 {
         let cruiseAlpha = 1.0 - navMix
         if cruiseAlpha > 0.45 {
-            let hudCx = gKuromiBus.hudCxSmooth
+            let hudCx = gRemqBus.hudCxSmooth
             let hasGearRail = ctx.fx.gearMix > 0.08
             kmDrawGearMoodHeader(canvas: canvas, ctx: ctx, mood: mood, cx: hudCx, topY: safeTop + mPx(m, 2.0))
             kmDrawCandySpeedCluster(
@@ -2013,9 +2053,15 @@ public func drawRemQTheme(
     canvas.restore()
 }
 
-// MARK: - High-Speed 3D Warp Rush Angry Kuromi Nitro Effect (`drawKuromiNitro`)
+// MARK: - High-Speed 3D Warp Rush Angry Remq Nitro Effect (`drawRemqNitro`)
 // Delivers intense anime hyper-acceleration speed lines, expanding sonic shockwaves,
 // and 3D perspective flying `💢` / heart / sparkle comets!
+
+private func kmInt3(_ v: Int) -> String {
+    if v == 0 { return "0" }
+    if v == 1 { return "1" }
+    return "2"
+}
 
 public func drawRemQNitro(
     canvas: DashCanvas,
@@ -2035,7 +2081,7 @@ public func drawRemQNitro(
     let t = ctx.fx.didSnap ? 0.72 : ctx.fx.effectTime
     let spdFactor = dClamp(1.05 + 0.35 * ctx.fx.smoothedIntensity, 1.0, 1.45)
 
-    // Focal vanishing point centered right behind Angry Kuromi's power burst!
+    // Focal vanishing point centered right behind Angry Remq's power burst!
     let navMix = dClamp(ctx.reactiveFX.navMix, 0.0, 1.0)
     let hasTopRight = ctx.screen.floatingAnchor == .topRight
     let hasTopLeft = ctx.screen.floatingAnchor == .topLeft
@@ -2123,7 +2169,7 @@ public func drawRemQNitro(
         }
 
         // 4. 52 High-Speed 3D Perspective Streaming Anime Speed Streaks!
-        //    Rays accelerate exponentially from behind Kuromi outward past all 4 screen edges (`2.1..3.6 cycles/s`!)
+        //    Rays accelerate exponentially from behind Remq outward past all 4 screen edges (`2.1..3.6 cycles/s`!)
         let rayCount = 52
         for i in 0..<rayCount {
             let baseAng = (toDouble(i) / toDouble(rayCount)) * DASH_PI * 2.0 + 0.05
@@ -2135,7 +2181,7 @@ public func drawRemQNitro(
             let pNorm = pRaw < 0.0 ? pRaw + 1.0 : pRaw
             let pCurve = pNorm * kmSqrt(pNorm)
 
-            // Start outside `0.22 * maxR` so Kuromi's angry face stays clear while rays blast right around her ears!
+            // Start outside `0.22 * maxR` so Remq's angry face stays clear while rays blast right around her ears!
             let r0 = maxR * dLerp(0.22, 0.94, pCurve)
             let streakLen = maxR * (0.18 + 0.34 * pCurve) * spdFactor
             let r1 = r0 + streakLen
@@ -2172,23 +2218,23 @@ public func drawRemQNitro(
             canvas.fillPath(path: spike, color: rayCol)
         }
 
-        // 5. 20 Flying 3D Perspective Kawaii Comets (`💢` Anger Veins, Hearts `♥` & Star Sparks `✦` with Motion-Blur Tails!)
-        let cometCount = 20
-        for k in 0..<cometCount {
+        // 5. Cartoon white doves rocketing out from behind the character to all four screen directions!
+        let doveCount = 20
+        for k in 0..<doveCount {
             let seedA = hashUnit(k, 83)
             let seedP = hashUnit(k, 107)
-            let ang = (toDouble(k) / toDouble(cometCount)) * DASH_PI * 2.0 + (seedA - 0.5) * 0.22
+            let ang = (toDouble(k) / toDouble(doveCount)) * DASH_PI * 2.0 + (seedA - 0.5) * 0.26
             let cosA = dCos(ang)
             let sinA = dSin(ang)
-            let rate = (1.15 + 0.85 * hashUnit(k, 127)) * spdFactor
+            let rate = (0.92 + 0.62 * hashUnit(k, 127)) * spdFactor
             let pRaw = dRem(t * rate + seedP, 1.0)
             let pNorm = pRaw < 0.0 ? pRaw + 1.0 : pRaw
             let pCurve = pNorm * kmSqrt(pNorm)
 
-            let dist = maxR * dLerp(0.30, 1.04, pCurve)
+            let dist = maxR * dLerp(0.26, 1.06, pCurve)
             let px = cx + cosA * dist
             let py = cy + sinA * dist * 0.86
-            let tailDist = dMax(maxR * 0.24, dist - maxR * (0.09 + 0.16 * pCurve))
+            let tailDist = dMax(maxR * 0.16, dist - maxR * (0.10 + 0.20 * pCurve))
             let tx = cx + cosA * tailDist
             let ty = cy + sinA * tailDist * 0.86
 
@@ -2197,49 +2243,36 @@ public func drawRemQNitro(
                 continue
             }
 
-            let perspScale = 0.52 + 0.96 * pCurve
-            let cometTailCol = (k % 2 == 0) ? white : primaryRay
+            let perspScale = 0.50 + 0.92 * pCurve
+            let doveScale = mPx(m, 34.0) * perspScale
 
-            // Motion-blur comet tail behind each flying emblem!
+            // Motion-blur slipstream behind each bird
             canvas.drawLine(
                 x1: tx, y1: ty,
                 x2: px, y2: py,
-                color: withAlpha(cometTailCol, alpha * 0.52),
-                width: mLine(m, (2.2 + 3.4 * pCurve)),
+                color: withAlpha(white, alpha * 0.42),
+                width: mLine(m, (1.8 + 3.2 * pCurve)),
                 cap: .round
             )
 
-            if k % 3 == 0 {
-                kmDrawAngerVein(
-                    canvas: canvas,
-                    cx: px,
-                    cy: py,
-                    radius: mPx(m, 14.5 * perspScale),
-                    rotDeg: 18.0 + toDouble(k * 23) + pNorm * 55.0,
-                    color: withAlpha(white, dMin(0.96, alpha * 1.1)),
-                    outline: withAlpha(ink, alpha * 0.62),
-                    lineWidth: mLine(m, 2.8 * perspScale)
-                )
-            } else if k % 3 == 1 {
-                kmDrawHeart(
-                    canvas: canvas,
-                    cx: px,
-                    cy: py,
-                    size: mPx(m, 10.0 * perspScale),
-                    fill: withAlpha(primaryRay, dMin(0.95, alpha * 1.05)),
-                    stroke: withAlpha(white, dMin(0.95, alpha * 1.05)),
-                    lineWidth: mLine(m, 2.0)
-                )
-            } else {
-                kmDrawSparkle4(
-                    canvas: canvas,
-                    cx: px,
-                    cy: py,
-                    rx: mPx(m, 10.5 * perspScale),
-                    ry: mPx(m, 12.5 * perspScale),
-                    color: withAlpha(k % 2 == 0 ? sakuraGold : white, dMin(0.98, alpha * 1.1))
-                )
-            }
+            // Wing-flap frame, direction-locked so the doves never fly upside-down
+            let flapIdx = ((floorInt(t * 11.0 + seedP * 3.0) % 3) + 3) % 3
+            let tiltDeg = dClamp(sinA * 52.0, -52.0, 52.0)
+            let facing = cosA >= 0.0 ? 1.0 : -1.0
+            canvas.drawImage(
+                name: "remq_dove_" + kmInt3(flapIdx),
+                cx: px,
+                cy: py,
+                width: doveScale,
+                height: doveScale,
+                anchorX: 0.5,
+                anchorY: 0.5,
+                rotationDeg: tiltDeg,
+                scaleX: facing,
+                scaleY: 1.0,
+                alpha: dMin(1.0, alpha * 1.15),
+                additive: false
+            )
         }
     }
 
