@@ -356,7 +356,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 0: PARKING / P gear — she curls up in the quilt and naps (remq_p_*).
         return RemqMoodProfile(
             key: "P",
-            badgeTitle: "驻车",
+            badgeTitle: "睡着啦",
             faceSprite: "remq_face_p",
             allowBlink: false,
             bgTop: rgba(214.0, 224.0, 250.0),
@@ -382,7 +382,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 1: GIANT BIG-HEAD BOTTOM-LEFT CORNER PEEK! (左下角超大头斜探出来打瞌睡吹泡泡!)
         return RemqMoodProfile(
             key: "A",
-            badgeTitle: "助力",
+            badgeTitle: "抱抱",
             faceSprite: "remq_face_a",
             allowBlink: false,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -408,7 +408,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 2: BOTTOM-RIGHT / LOWER-STAGE SWEET PEEK-UP! (右下边缘歪头探出乖巧甜笑挥手!)
         return RemqMoodProfile(
             key: "E",
-            badgeTitle: "经济",
+            badgeTitle: "哼",
             faceSprite: "remq_face_e",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -432,7 +432,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         )
     } else if label == "D" || label == "C" || label == "2" {
         // Shot 3: CLASSIC FULL-BODY WALLPAPER SHOWCASE! (跃上棉花糖云朵全身站姿俏皮 Wink!)
-        let tag = label == "C" ? "巡航" : "驱动"
+        let tag = "喜欢你"
         return RemqMoodProfile(
             key: label,
             badgeTitle: tag,
@@ -461,7 +461,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 4: SASSY LOWER-LEFT CLOSE-UP LEAN! (左侧近景大特写斜身贴屏傲娇坏笑!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "运动",
+            badgeTitle: "不行哦",
             faceSprite: "remq_face_s",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -487,7 +487,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 5: FAR-LEFT SCREEN-EDGE SIDEWAYS PEEK! (左边缘横向探出半个大头星眸闪耀偷看!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "极速",
+            badgeTitle: "超期待",
             faceSprite: "remq_face_x1",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),
@@ -513,7 +513,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 6: HERO CLOSE-UP HEART-EYES IDOL STAGE! (C位偏右大近景爱心眼心动暴走!)
         return RemqMoodProfile(
             key: label,
-            badgeTitle: "狂飙",
+            badgeTitle: "戳戳",
             faceSprite: "remq_face_x2",
             allowBlink: false,
             bgTop: rgba(208.0, 232.0, 255.0),
