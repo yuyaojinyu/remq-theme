@@ -408,7 +408,7 @@ private func kmMoodForGearLabel(_ label: String) -> RemqMoodProfile {
         // Shot 2: BOTTOM-RIGHT / LOWER-STAGE SWEET PEEK-UP! (右下边缘歪头探出乖巧甜笑挥手!)
         return RemqMoodProfile(
             key: "E",
-            badgeTitle: "哼",
+            badgeTitle: "喝奶茶",
             faceSprite: "remq_face_e",
             allowBlink: true,
             bgTop: rgba(208.0, 232.0, 255.0),

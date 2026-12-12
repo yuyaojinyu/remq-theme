@@ -7,7 +7,7 @@
   "description": "Q 版蕾姆动态主题，档位一换就换表情，七套小动画轮着来。开氮气时她当场换上手持麦的唱歌表情，比着 V 手势一路轻轻抖着唱，氮气不停就一直唱。玩法是借鉴社区同人主题的思路，素材自己从片子剪的，蓝白配色。同人自用，图个好看。",
   "author": "yuyaojinyu",
   "authorUrl": "https://github.com/yuyaojinyu",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "minAppVersion": "1.6.8",
   "license": "GPL-3.0-only",
   "entryFile": "RemQTheme.swift",
