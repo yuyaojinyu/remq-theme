@@ -1065,15 +1065,14 @@ private func kmDrawWallpaperBackdrop(
 
         if angry > 0.45 && (i % 3 == 0) {
             let pop = 0.88 + 0.16 * dSin(t * 5.5 + toDouble(i))
-            kmDrawAngerVein(
+            kmDrawHeart(
                 canvas: canvas,
                 cx: px,
                 cy: py,
-                radius: mPx(m, 11.5 * pop),
-                rotDeg: 14.0 + toDouble(i * 17),
-                color: rgba(255.0, 255.0, 255.0, 0.78 * edgeFade * angry),
-                outline: withAlpha(mood.accentDeep, 0.30 * edgeFade * angry),
-                lineWidth: mLine(m, 2.4)
+                size: mPx(m, 7.4 * pop),
+                fill: rgba(255.0, 255.0, 255.0, 0.66 * edgeFade * angry),
+                stroke: withAlpha(mood.accentDeep, 0.28 * edgeFade * angry),
+                lineWidth: mLine(m, 1.4)
             )
         } else if i % 4 == 0 {
             let hr = mPx(m, 6.4 + 3.8 * hashUnit(i, 89))
@@ -1082,28 +1081,29 @@ private func kmDrawWallpaperBackdrop(
                 cx: px,
                 cy: py,
                 size: hr,
-                fill: withAlpha(i % 8 == 0 ? mood.white : mood.accent, (0.38 + 0.20 * angry) * edgeFade)
+                fill: withAlpha(i % 8 == 0 ? mood.white : rgba(62.0, 138.0, 236.0), (0.62 + 0.16 * angry) * edgeFade)
             )
         } else if i % 4 == 1 {
-            let sr = mPx(m, 7.5 + 3.0 * hashUnit(i, 101))
-            kmDrawMiniSkull(
+            let hr = mPx(m, 7.2 + 3.4 * hashUnit(i, 101))
+            kmDrawHeart(
                 canvas: canvas,
                 cx: px,
                 cy: py,
-                r: sr,
-                fill: withAlpha(rgba(247.0, 146.0, 182.0), 0.36 * edgeFade),
-                eyeColor: withAlpha(mood.ink, 0.32 * edgeFade)
+                size: hr,
+                fill: withAlpha(rgba(244.0, 130.0, 178.0), 0.58 * edgeFade),
+                stroke: rgba(255.0, 255.0, 255.0, 0.30 * edgeFade),
+                lineWidth: mLine(m, 1.2)
             )
         } else {
             let tw = 0.55 + 0.45 * dSin(t * 2.4 + toDouble(i) * 1.7)
-            let kr = mPx(m, 5.8 + 4.2 * tw)
+            let kr = mPx(m, 6.2 + 4.4 * tw)
             kmDrawSparkle4(
                 canvas: canvas,
                 cx: px,
                 cy: py,
                 rx: kr,
                 ry: kr * 1.2,
-                color: rgba(255.0, 255.0, 255.0, 0.66 * edgeFade * tw)
+                color: withAlpha(rgba(255.0, 198.0, 78.0), (0.68 + 0.30 * tw) * edgeFade)
             )
         }
     }
@@ -1345,6 +1345,42 @@ private func kmDrawLive2DCharacter(
         outerColor: rgba(255.0, 255.0, 255.0, 0.0)
     )
 
+    // 1a. Circular wall-angel halo ring behind her (the Kuromi theme had one, but in remq it was hidden
+    //     behind the sticker) — enlarged rim + inner accent rim + 16 drifting lace dots so it reads clearly.
+    let haloCy = stageCy - mPx(m, 12.0) * charScale
+    let haloBreath = 0.5 + 0.5 * dSin(t * 1.7)
+    let haloRimR = haloR * (1.0 + 0.015 * dSin(t * 1.7))
+    canvas.drawArc(
+        cx: stageCx,
+        cy: haloCy,
+        radius: haloRimR,
+        startDeg: 0.0,
+        endDeg: 360.0,
+        color: rgba(255.0, 255.0, 255.0, 0.60 + 0.20 * haloBreath),
+        lineWidth: mLine(m, 3.2),
+        cap: .round
+    )
+    canvas.drawArc(
+        cx: stageCx,
+        cy: haloCy,
+        radius: haloRimR * 0.935,
+        startDeg: 0.0,
+        endDeg: 360.0,
+        color: withAlpha(mood.accent, 0.38 + 0.24 * haloBreath),
+        lineWidth: mLine(m, 1.9),
+        cap: .round
+    )
+    for i in 0..<16 {
+        let ang = t * 0.42 + toDouble(i) * (DASH_PI / 8.0)
+        let twk = 0.5 + 0.5 * dSin(t * 3.1 + toDouble(i) * 1.1)
+        canvas.fillCircle(
+            cx: stageCx + dCos(ang) * haloRimR,
+            cy: haloCy + dSin(ang) * haloRimR,
+            radius: mPx(m, 1.8 + 1.2 * twk),
+            color: rgba(255.0, 255.0, 255.0, 0.42 + 0.38 * twk)
+        )
+    }
+
     // Soft oval plush ground shadow when standing full-body on stage
     if stageCy < ctx.screen.height * 0.62 {
         let shadowY = stageCy + rigH * 0.255
@@ -1374,8 +1410,6 @@ private func kmDrawLive2DCharacter(
     let ayBow = 142.5 / 496.0
     let axFace = 0.50
     let ayFace = 232.0 / 496.0
-    let axAnger = 301.0 / 440.0
-    let ayAnger = 195.0 / 496.0
 
     // Root body transform (incorporates `stageTiltDeg` so corner peek poses lean diagonally into frame!)
     let peekBob = dSin(kmPeriodicRad(t, 2.4)) * mPx(m, 4.5) * (charScale > 1.2 ? 1.0 : 0.4)
@@ -1414,21 +1448,8 @@ private func kmDrawLive2DCharacter(
     let calmHeadTilt = gRemqBus.headTiltSmooth + delayed * 1.6 + sway * 1.0
     let headRot = bodyRot + calmHeadTilt * (1.0 - angry) + angryWiggle * 2.0
 
-    // 3. Pulsing Comic Anger Vein (`💢`) beside her head during Nitro! (vector-drawn, no sprite needed)
-    if angry > 0.05 {
-        let angerPt = kmChildJoint(neckPt.x, neckPt.y, axNeck, ayNeck, headRot, 1.0, 1.0, axAnger, ayAnger, rigW, rigH)
-        let throb = 0.92 + 0.22 * (0.5 + 0.5 * dSin(t * 11.0))
-        kmDrawAngerVein(
-            canvas: canvas,
-            cx: angerPt.x,
-            cy: angerPt.y,
-            radius: 34.0 * sc * throb,
-            rotDeg: headRot + dSin(t * 11.0) * 4.5,
-            color: withAlpha(mood.white, dClamp(angry * 1.3, 0.0, 1.0)),
-            outline: withAlpha(mood.ink, dClamp(angry * 1.1, 0.0, 1.0)),
-            lineWidth: mLine(m, 3.4)
-        )
-    }
+    // 3. Nitro: the old comic anger vein (💢) beside her head has been removed on request —
+    //    during Nitro she only shows the singing pose, no angry four-corner symbol above her!
 
     // 10. Per-Mood Floating Character Emotes (`z Z ♡` in A, `♪ ✿` in E/D, `✦ ♥` in X1/X2)!
     if angry < 0.2 && activeShiftT >= 0.65 {
@@ -1473,76 +1494,13 @@ private func kmDrawGearMoodHeader(
     topY: Double
 ) {
     let m = ctx.metrics
-    let angry = mood.angryMix
     let gearOn = ctx.fx.gearMix > 0.08
     let activeLab = ctx.effectiveGear.label
 
-    let pillW = mPx(m, angry > 0.4 ? 182.0 : 162.0)
+    // 档位 / 文案胶囊（badge pill）已按要求彻底移除：
+    // 不再绘制任何档位胶囊、文案贴纸或"暴走氮气冲刺!"提示，只保留下方档位阶梯图标行。
     let pillH = mPx(m, 30.0)
     let shiftPop = gRemqBus.fxShiftTimer < 0.45 ? dSin((gRemqBus.fxShiftTimer / 0.45) * DASH_PI) : mood.shiftPulse
-    let popScale = 1.0 + 0.11 * shiftPop
-    let scaledW = pillW * popScale
-    let scaledH = pillH * popScale
-    let scaledRect = DashRect(x: cx - scaledW * 0.5, y: topY - (scaledH - pillH) * 0.5, width: scaledW, height: scaledH)
-
-    kmFillRoundedShape(
-        canvas: canvas,
-        rect: scaledRect,
-        radius: scaledH * 0.5,
-        fill: angry > 0.45 ? mood.ink : rgba(255.0, 255.0, 255.0, 0.88),
-        stroke: angry > 0.45 ? mood.white : mood.accent,
-        lineWidth: mLine(m, 2.2)
-    )
-
-    // Sparkling star glints on pill corners during gear shift or Nitro!
-    if shiftPop > 0.12 || angry > 0.45 {
-        let glintA = dMax(shiftPop, angry * 0.85)
-        kmDrawSparkle4(canvas: canvas, cx: scaledRect.minX - mPx(m, 5.0), cy: scaledRect.midY, rx: mPx(m, 6.5), ry: mPx(m, 7.5), color: withAlpha(mood.white, glintA))
-        kmDrawSparkle4(canvas: canvas, cx: scaledRect.maxX + mPx(m, 5.0), cy: scaledRect.midY, rx: mPx(m, 6.5), ry: mPx(m, 7.5), color: withAlpha(mood.white, glintA))
-    }
-
-    let badgeTxt: String
-    if angry > 0.45 {
-        badgeTxt = "暴走氮气冲刺!"
-    } else if gearOn && !activeLab.isEmpty {
-        badgeTxt = "\(activeLab) · \(mood.active.badgeTitle)"
-    } else {
-        badgeTxt = mood.active.badgeTitle
-    }
-
-    let iconX = scaledRect.minX + mPx(m, 17.0)
-    let iconY = scaledRect.midY
-    if angry > 0.45 {
-        kmDrawAngerVein(
-            canvas: canvas,
-            cx: iconX,
-            cy: iconY,
-            radius: mPx(m, 7.4),
-            rotDeg: 15.0,
-            color: mood.accent,
-            outline: nil,
-            lineWidth: mLine(m, 2.0)
-        )
-    } else {
-        kmDrawHeart(
-            canvas: canvas,
-            cx: iconX,
-            cy: iconY,
-            size: mPx(m, 6.8),
-            fill: mood.accent
-        )
-    }
-
-    canvas.drawText(
-        text: badgeTxt,
-        x: cx + mPx(m, 7.0),
-        y: scaledRect.midY,
-        size: mSp(m, 14.5),
-        weight: .heavy,
-        color: angry > 0.45 ? mood.white : mood.ink,
-        align: .center,
-        monoDigits: false
-    )
 
     // Complete Standard Ninebot / Dz110P Mk2 Gear Charm Ladder (0px hidden when no real gear data!)
     if gearOn {
