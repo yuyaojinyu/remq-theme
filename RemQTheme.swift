@@ -109,6 +109,11 @@ private final class RemqAnimBus {
     var fxOriginCx: Double = 424.0
     var fxOriginCy: Double = 240.0
 
+    // Zero-speed nap latch (ANY gear + fully stopped => curl up in the quilt / P mood)
+    var stopStamp: Double = -1.0
+    var stopSec: Double = 0.0
+    var napMix: Double = 0.0
+
     init() {}
 }
 
@@ -548,8 +553,23 @@ private func kmResolveMood(ctx: DashThemeContext) -> RemqResolvedMood {
     var shiftRaw = 1.0
     var shiftPulse = 0.0
 
+    // Zero-speed nap latch: in ANY gear, staying fully stopped puts her to sleep (P / quilt shot).
+    // Hysteresis (enter <0.6, exit >1.8, 1.0s dwell) stops red lights & GPS jitter from flickering the nap.
+    let napDt = gRemqBus.stopStamp < 0.0 ? 0.0 : dClamp(ctx.now - gRemqBus.stopStamp, 0.0, 0.30)
+    gRemqBus.stopStamp = ctx.now
+    if speed < 0.6 {
+        gRemqBus.stopSec = dMin(gRemqBus.stopSec + napDt, 9.0)
+    } else if speed > 1.8 {
+        gRemqBus.stopSec = 0.0
+    }
+    let napReady = gRemqBus.stopSec >= 1.0
+    let nitroOn = (ctx.s.nitro.isEnabled && ctx.s.nitro.isActive)
+    var sleepingNow = false
+
     if gearOn {
         let gLab = ctx.effectiveGear.label
+        let gearIsPark = (gLab == "P" || gLab == "PARK" || gLab == "0")
+        sleepingNow = napReady && !gearIsPark && !nitroOn
         currProfile = kmMoodForGearLabel(gLab)
         let prevLab = ctx.fx.previousGearLabel.isEmpty ? gLab : ctx.fx.previousGearLabel
         prevProfile = kmMoodForGearLabel(prevLab)
@@ -573,8 +593,26 @@ private func kmResolveMood(ctx: DashThemeContext) -> RemqResolvedMood {
         prevProfile = currProfile
     }
 
+    // Nap colour glide: blend the P (quilt) profile in & out so the pillow shot eases in instead of popping.
+    let napTarget = sleepingNow ? 1.0 : 0.0
+    gRemqBus.napMix = gRemqBus.napMix + (napTarget - gRemqBus.napMix) * dClamp(napDt * 4.0, 0.0, 1.0)
+    if gRemqBus.napMix < 0.002 { gRemqBus.napMix = 0.0 }
+    if gRemqBus.napMix > 0.998 { gRemqBus.napMix = 1.0 }
+    if gearOn && gRemqBus.napMix > 0.001 {
+        let napProfile = kmMoodForGearLabel("P")
+        if sleepingNow {
+            prevProfile = currProfile
+            currProfile = napProfile
+        } else {
+            prevProfile = napProfile
+        }
+        isShifting = true
+        shiftRaw = dClamp(gRemqBus.napMix, 0.0, 1.0)
+        shiftPulse = dMax(shiftPulse, 1.0 - gRemqBus.napMix)
+    }
+
     // Also include our bus's unified shift timer so even non-BLE speed-tier changes enjoy full transition FX!
-    if !isShifting && gRemqBus.fxShiftTimer < 0.82 {
+    if !isShifting && gRemqBus.napMix < 0.001 && gRemqBus.fxShiftTimer < 0.82 {
         isShifting = true
         shiftRaw = dClamp(gRemqBus.fxShiftTimer / 0.82, 0.0, 1.0)
         shiftPulse = dMax(shiftPulse, 1.0 - shiftRaw)
@@ -680,7 +718,8 @@ private func kmStepAnimBus(ctx: DashThemeContext, mood: RemqResolvedMood) {
 
     // Detect mood/gear transition to fire our multi-layer Kawaii Shift Curtain & Confetti FX!
     if gRemqBus.lastMoodKey != mood.active.key {
-        if !gRemqBus.lastMoodKey.isEmpty {
+        let enteringNap = (mood.active.key == "P")
+        if !gRemqBus.lastMoodKey.isEmpty && !enteringNap {
             gRemqBus.fxOriginCx = gRemqBus.stageCxSmooth
             gRemqBus.fxOriginCy = gRemqBus.stageCySmooth
             gRemqBus.fxShiftTimer = 0.0
